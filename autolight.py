@@ -9,6 +9,7 @@
   autolight.log   运行日志
 
 用法：
+  light                         无参数启动图形界面（GUI）
   light start [--interval 秒]   后台启动
   light stop                    停止
   light toggle                  启动/停止切换
@@ -16,6 +17,7 @@
   light once [--dry-run]        单次采样并调节
   light calibrate               交互式校准环境光范围
   light tui                     终端控制面板
+  light gui                     图形控制面板（等价于无参数）
   light config show|set|reset|path
   light run                     前台运行（调试）
 """
@@ -30,7 +32,14 @@ import sys
 import time
 from pathlib import Path
 
-BASE = Path.home() / ".autolight"
+def _resolve_base() -> Path:
+    """数据目录：源码运行在 ~/.autolight；便携版（PyInstaller frozen）在 exe 旁 data/。"""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent / "data"
+    return Path.home() / ".autolight"
+
+
+BASE = _resolve_base()
 CONFIG_PATH = BASE / "config.json"
 STATUS_PATH = BASE / "status.json"
 STATUS_TMP = BASE / "status.tmp"
@@ -53,7 +62,7 @@ DEFAULTS = {
     "dry_run": False,
 }
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 # ---------------------------------------------------------------- 基础工具
@@ -260,18 +269,35 @@ def start_daemon(cfg: dict, verbose: bool = True) -> int:
             print(f"已在运行 (PID {pid})")
         return 1
     ensure_base()
-    script = Path(__file__).resolve()
     # pythonw.exe 无控制台时 OpenCV 无法枚举摄像头（can't capture by index），
     # 因此统一用 python.exe，并通过 CREATE_NO_WINDOW 隐藏控制台窗口。
-    runner = Path(sys.executable)
+    # 便携版（frozen）下 sys.executable 即 AutoLight.exe，自身可作为守护进程入口。
+    if getattr(sys, "frozen", False):
+        runner = Path(sys.executable).resolve()
+        cmd = [str(runner), "_daemon"]
+        workdir = str(runner.parent)
+    else:
+        script = Path(__file__).resolve()
+        runner = Path(sys.executable)
+        cmd = [str(runner), str(script), "_daemon"]
+        workdir = str(script.parent)
     flags = 0
     if os.name == "nt":
         # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
         flags = 0x08000000 | 0x00000200
+    # onefile 便携版必须清除 PyInstaller 内部环境变量（_MEIPASS* / _PYI_*）：
+    # 子进程若继承，bootloader 会复用父进程的临时解包目录并跳过部分初始化，
+    # 导致 pywintypes 等模块加载失败（win32com 报 not in frozen sys.path）。
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith(("_MEIPASS", "_PYI_"))
+    }
     try:
         subprocess.Popen(
-            [str(runner), str(script), "_daemon"],
-            cwd=str(script.parent),
+            cmd,
+            cwd=workdir,
+            env=env,
             creationflags=flags,
             close_fds=True,
             stdin=subprocess.DEVNULL,
@@ -685,6 +711,16 @@ def cmd_tui() -> int:
 
 # ---------------------------------------------------------------- 入口
 
+def launch_gui() -> int:
+    """启动图形界面；frozen（便携版）下同时隐藏控制台窗口。"""
+    try:
+        import autolight_gui
+    except Exception as exc:  # tkinter 缺失或模块异常时退回命令行
+        print(f"GUI 启动失败: {exc}")
+        return 1
+    return autolight_gui.run()
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="light", description="摄像头测光自动亮度（autolight）"
@@ -714,6 +750,7 @@ def build_parser() -> argparse.ArgumentParser:
     config.add_argument("value", nargs="?")
 
     sub.add_parser("tui", help="终端控制面板")
+    sub.add_parser("gui", help="图形控制面板")
     sub.add_parser("run", help="前台运行（调试）")
     sub.add_parser("_daemon", help=argparse.SUPPRESS)
     return parser
@@ -729,8 +766,7 @@ def main(argv=None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if not args.cmd:
-        parser.print_help()
-        return 0
+        return launch_gui()
 
     if args.cmd == "start":
         cfg = load_config()
@@ -758,6 +794,8 @@ def main(argv=None) -> int:
         return cmd_config(args)
     if args.cmd == "tui":
         return cmd_tui()
+    if args.cmd == "gui":
+        return launch_gui()
     if args.cmd in ("run", "_daemon"):
         daemon_main()
         return 0

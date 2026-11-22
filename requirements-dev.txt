@@ -1,0 +1,2 @@
+# 打包便携版所需（运行时依赖见 requirements.txt）
+pyinstaller>=6.0

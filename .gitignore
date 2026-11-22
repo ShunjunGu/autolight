@@ -8,10 +8,19 @@ venv/
 # 运行时产物（配置/状态/日志不入库）
 .autolight/
 
+# 便携版打包产物与本地 wheel 缓存
+build/
+dist/
+*.spec
+
 # IDE / 编辑器
 .vscode/
 .idea/
 *.swp
+
+# 本地助手工具状态（不入库）
+.omc/
+.spec-workflow/
 
 # 系统文件
 Thumbs.db

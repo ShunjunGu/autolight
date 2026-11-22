@@ -15,6 +15,35 @@ python autolight.py calibrate   # 先校准，再使用
 可选：把仓库中的 `autolight.py` 路径写进 `~/.local/bin/light` 包装脚本，
 即可在任何终端直接使用 `light` 命令。
 
+## 图形界面（GUI）
+
+```bash
+python autolight.py        # 无参数即启动 GUI，等价于 light gui
+```
+
+tkinter 标准库实现，无新增运行时依赖。功能：
+
+- 状态面板实时轮询（运行状态、当前亮度、环境读数/目标、最近错误）
+- 启动 / 停止 / 立即调节 / 两步校准（采样最暗→采样最亮→保存）
+- 全部配置项可视化编辑，保存后后台进程下一轮自动生效
+- 摄像头采样等耗时操作在后台线程执行，界面不卡顿
+
+## 便携版（Portable）
+
+```bash
+pip install -r requirements-dev.txt   # pyinstaller
+python build_portable.py
+```
+
+产物：`dist/AutoLight/AutoLight.exe`（单文件，约 40–60 MB）。
+
+- 双击启动 GUI（控制台窗口闪现后自动隐藏），命令行子命令同样可用：
+  `AutoLight.exe status`、`AutoLight.exe start` 等
+- **数据保存在 exe 旁的 `data/` 文件夹**，彻底便携、不写用户主目录；
+  请放在可写目录运行，拷贝整个文件夹即可迁移配置
+- 保持控制台子系统打包（非 `--windowed`）：GUI 子系统进程下 OpenCV
+  无法枚举摄像头，控制台子系统 + 自动隐藏窗口则不受影响
+
 ## 隐私说明
 
 - 摄像头画面**只在内存中计算平均灰度**，即刻丢弃，不保存任何图像或视频；
@@ -24,6 +53,7 @@ python autolight.py calibrate   # 先校准，再使用
 ## 命令
 
 ```bash
+light                        # 无参数启动图形界面
 light start                 # 后台启动，默认每 20 秒采样
 light start --interval 30   # 指定采样间隔（最小 3 秒）
 light stop                  # 停止
@@ -37,6 +67,7 @@ light config show           # 查看配置
 light config set interval_sec 30
 light config reset          # 恢复默认
 light tui                   # 终端控制面板
+light gui                   # 图形控制面板
 ```
 
 ## 配置项（~/.autolight/config.json）
@@ -57,8 +88,8 @@ light tui                   # 终端控制面板
 
 ## 文件位置
 
-- 仓库根目录：`~/Documents/autolight/`（主程序 + 文档）
-- 配置/状态/日志/pid：`~/.autolight/`（运行时生成，不入库）
+- 仓库根目录：`~/Documents/autolight/`（主程序 + GUI + 打包脚本）
+- 配置/状态/日志/pid：源码运行在 `~/.autolight/`，便携版在 exe 旁 `data/`（运行时生成，不入库）
 - 命令包装：`~/.local/bin/light`（Git Bash）、`light.cmd`（cmd/PowerShell）
 
 ## 资源占用（本机实测）
