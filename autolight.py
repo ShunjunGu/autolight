@@ -650,6 +650,26 @@ def pause(msg: str = "按回车返回…") -> None:
             pass
 
 
+TUI_HELP = """
+ [s] 启动   在后台启动自动调光进程（等效命令: light start）
+ [x] 停止   停止后台调光进程（等效命令: light stop）
+ [t] 切换   运行中则停止，已停止则启动（等效命令: light toggle）
+ [o] 单次   立即采样一次并调节亮度（等效命令: light once）
+ [c] 校准   交互式校准环境光最暗/最亮范围（等效命令: light calibrate）
+ [e] 路径   显示配置文件与日志文件位置
+ [r] 刷新   重新读取状态并刷新面板（直接按回车效果相同）
+ [h] 帮助   显示本说明
+ [q] 退出   退出终端面板
+
+提示：主界面顶部为当前状态（运行、亮度、采样、映射范围）。
+"""
+
+
+def show_tui_help() -> None:
+    print(TUI_HELP.strip())
+    pause()
+
+
 def cmd_tui() -> int:
     os.system("")  # 启用 Windows 控制台 ANSI
     hide_cursor, show_cursor = "\x1b[?25l", "\x1b[?25h"
@@ -667,7 +687,7 @@ def cmd_tui() -> int:
             print("\n".join(status_lines(cfg, pid, alive, status, current)))
             print()
             print(" [s] 启动   [x] 停止   [t] 切换   [o] 单次调节")
-            print(" [c] 校准   [e] 路径   [r] 刷新   [q] 退出")
+            print(" [c] 校准   [e] 路径   [h] 帮助   [r] 刷新   [q] 退出")
             if line_mode:
                 print(" (当前终端为行模式：输入字母后按回车)")
             char = read_key("\n 命令> " if not line_mode else "\n 命令> ")
@@ -696,6 +716,8 @@ def cmd_tui() -> int:
                 print(f"配置: {CONFIG_PATH}")
                 print(f"日志: {LOG_PATH}")
                 pause()
+            elif char == "h":
+                show_tui_help()
             elif char in ("r", ""):
                 continue
             else:
