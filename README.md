@@ -11,6 +11,13 @@
 
 约 10 秒 GIF 节选 · [完整 30 秒视频（MP4，6.9 MB）](docs/AutoLight_30s.mp4) · [WebM 版](docs/AutoLight_30s.webm)
 
+<details>
+<summary>▶ 在页面内播放完整 30 秒视频</summary>
+
+<video src="https://cdn.jsdelivr.net/gh/ShunjunGu/autolight@main/docs/AutoLight_30s.webm" controls muted width="100%"></video>
+
+</details>
+
 ## 安装
 
 要求：Windows 10/11，Python 3.10+，摄像头可用。
