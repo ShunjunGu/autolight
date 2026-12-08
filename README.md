@@ -3,6 +3,14 @@
 用笔记本摄像头测量环境光，自动调节内屏亮度（WMI 硬件背光，非滤镜）。
 适用于无环境光传感器（ALS）的 Windows 笔记本，如 ASUS ROG Strix G614JV。
 
+## 演示
+
+[![AutoLight 30 秒演示：手挡摄像头，屏幕自动变暗](docs/demo.gif)](docs/AutoLight_30s.mp4)
+
+摄像头测光 → WMI 硬件背光，不是软件滤镜；不联网、不存图；两步校准，便携 exe 拷走即用。
+
+约 10 秒 GIF 节选 · [完整 30 秒视频（MP4，6.9 MB）](docs/AutoLight_30s.mp4) · [WebM 版](docs/AutoLight_30s.webm)
+
 ## 安装
 
 要求：Windows 10/11，Python 3.10+，摄像头可用。
