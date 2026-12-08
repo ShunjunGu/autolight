@@ -9,14 +9,7 @@
 
 摄像头测光 → WMI 硬件背光，不是软件滤镜；不联网、不存图；两步校准，便携 exe 拷走即用。
 
-约 10 秒 GIF 节选 · [完整 30 秒视频（MP4，6.9 MB）](docs/AutoLight_30s.mp4) · [WebM 版](docs/AutoLight_30s.webm)
-
-<details>
-<summary>▶ 在页面内播放完整 30 秒视频</summary>
-
-<video src="https://cdn.jsdelivr.net/gh/ShunjunGu/autolight@main/docs/AutoLight_30s.webm" controls muted width="100%"></video>
-
-</details>
+约 10 秒 GIF 节选 · [完整 30 秒视频（MP4，6.9 MB）](docs/AutoLight_30s.mp4) · [WebM 版（浏览器直接播放）](https://cdn.jsdelivr.net/gh/ShunjunGu/autolight@main/docs/AutoLight_30s.webm)
 
 ## 安装
 
